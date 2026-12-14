@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Bill #{{ sale.sale_id }} · GreenLeaf Grocers{% endblock %}
+{% block content %}
+<h1 class="page">Bill #{{ sale.sale_id }}</h1>
+<div class="card" style="max-width:640px">
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+    <div><strong>GreenLeaf Grocers</strong><br><span class="muted">Sales Receipt</span></div>
+    <div class="muted" style="text-align:right">
+      {{ sale.sale_date }} {{ sale.sale_time }}<br>Cashier: {{ cashier.username }}</div>
+  </div>
+  <table>
+    <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+    <tbody>
+    {% for it in items %}
+      <tr><td>{{ it.product_name }}</td><td>{{ it.quantity }}</td>
+        <td>${{ '%.2f'|format(it.price) }}</td>
+        <td>${{ '%.2f'|format(it.quantity * it.price) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div style="text-align:right;margin-top:12px;font-size:1.05rem">
+    <div>Discount: ${{ '%.2f'|format(sale.discount) }}</div>
+    <div class="total-row" style="font-size:1.3rem">Total: ${{ '%.2f'|format(sale.total_amount) }}</div>
+  </div>
+  <div class="toolbar" style="margin-top:18px">
+    <button class="btn primary" onclick="window.print()">🖨 Print</button>
+    <a class="btn" href="{{ url_for('main.receipt_csv', sale_id=sale.sale_id) }}">Download CSV</a>
+    <a class="btn" href="{{ url_for('main.billing') }}">New Bill</a>
+  </div>
+</div>
+{% endblock %}

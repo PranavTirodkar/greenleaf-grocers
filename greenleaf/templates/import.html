@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Import Products · GreenLeaf Grocers{% endblock %}
+{% block content %}
+<h1 class="page">Import Products from CSV</h1>
+<div class="card" style="max-width:620px">
+  <p class="muted">CSV columns: <code>name, category, unit_price, stock_qty, reorder_level, expiry_date</code></p>
+  <form method="post" enctype="multipart/form-data">
+    <div class="field"><label>Choose CSV file</label>
+      <input type="file" name="file" accept=".csv" required></div>
+    <button class="btn primary" type="submit">Upload &amp; Import</button>
+    <a class="btn" href="{{ url_for('main.export_products') }}">Download current CSV as template</a>
+  </form>
+  {% if result %}
+  <div class="flash info" style="margin-top:16px">
+    Created: {{ result.created }} · Skipped: {{ result.skipped }}
+    {% if result.errors %}
+    <ul style="margin:8px 0 0;padding-left:18px">
+      {% for e in result.errors[:20] %}<li>{{ e }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

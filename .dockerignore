@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+instance/
+*.sqlite3
+screenshots/
+.git/
+.gitignore
+tests/
+PROJECT_REPORT.md

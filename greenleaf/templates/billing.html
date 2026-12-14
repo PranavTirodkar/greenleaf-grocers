@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Billing · GreenLeaf Grocers{% endblock %}
+{% block content %}
+<h1 class="page">Billing</h1>
+<div class="card">
+  <div class="field" style="max-width:360px">
+    <label>Scan / enter barcode (press Enter to add)</label>
+    <input id="barcode" type="text" placeholder="Scan barcode…" autocomplete="off">
+  </div>
+  <form method="post" id="billForm">
+    <table>
+      <thead><tr><th style="width:55%">Product</th><th style="width:20%">Qty</th><th>Line Total</th><th></th></tr></thead>
+      <tbody id="rows">
+        <tr>
+          <td><select name="product_id" class="pid" required>
+            <option value="">Select product…</option>
+            {% for p in products %}
+            <option value="{{ p.product_id }}" data-price="{{ p.unit_price }}" data-stock="{{ p.stock_qty }}" data-barcode="{{ p.barcode or '' }}" {{ 'disabled' if p.stock_qty==0 }}>
+              {{ p.name }} — ${{ '%.2f'|format(p.unit_price) }} (stock: {{ p.stock_qty }})</option>
+            {% endfor %}
+          </select></td>
+          <td><input class="qty" name="quantity" type="number" min="1" step="1" value="1" required style="width:90px"></td>
+          <td class="ltotal">$0.00</td>
+          <td><button type="button" class="btn sm danger" onclick="this.closest('tr').remove()">✕</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <button type="button" class="btn sm" onclick="addRow()" style="margin:10px 0">+ Add item</button>
+
+    <div class="row" style="margin-top:14px;max-width:560px">
+      <div class="field" style="flex:0 0 150px"><label>Discount type</label>
+        <select name="discount_type" id="discount_type">
+          <option value="fixed">Fixed ($)</option>
+          <option value="percent">Percent (%)</option>
+        </select></div>
+      <div class="field" style="flex:0 0 150px"><label>Discount value</label>
+        <input name="discount" id="discount" type="number" min="0" step="0.01" value="0"></div>
+    </div>
+
+    <div style="font-size:1.1rem;margin:10px 0">
+      Subtotal: <strong id="subtotal">$0.00</strong> &nbsp;|&nbsp;
+      Discount: <strong id="discAmt">$0.00</strong> &nbsp;|&nbsp;
+      Total: <strong id="grand" style="color:var(--green)">$0.00</strong>
+    </div>
+    <button class="btn primary" type="submit">Create Bill &amp; Deduct Stock</button>
+    <a class="btn" href="{{ url_for('main.dashboard') }}">Cancel</a>
+  </form>
+</div>
+
+<script>
+function money(n){return '$'+n.toFixed(2);}
+function recalc(){
+  let sub=0;
+  document.querySelectorAll('#rows tr').forEach(tr=>{
+    const sel=tr.querySelector('.pid'), q=tr.querySelector('.qty');
+    const price=sel&&sel.selectedIndex>0?parseFloat(sel.selectedOptions[0].dataset.price)||0:0;
+    const qty=parseFloat(q&&q.value)||0;
+    tr.querySelector('.ltotal').textContent=money(price*qty);
+    sub+=price*qty;
+  });
+  const disc=parseFloat(document.getElementById('discount').value)||0;
+  const dtype=document.getElementById('discount_type').value;
+  let dAmt = dtype==='percent' ? sub*disc/100 : disc;
+  if(dAmt>sub) dAmt=sub;
+  document.getElementById('subtotal').textContent=money(sub);
+  document.getElementById('discAmt').textContent=money(dAmt);
+  document.getElementById('grand').textContent=money(Math.max(0,sub-dAmt));
+}
+function addRow(){
+  const tr=document.querySelector('#rows tr').cloneNode(true);
+  tr.querySelector('.pid').selectedIndex=0;
+  tr.querySelector('.qty').value=1;
+  tr.querySelector('.ltotal').textContent='$0.00';
+  document.getElementById('rows').appendChild(tr);
+}
+document.addEventListener('input',e=>{ if(e.target.matches('.pid,.qty,#discount')) recalc(); });
+document.addEventListener('change',e=>{ if(e.target.matches('.pid,#discount_type')) recalc(); });
+
+function findOptionByBarcode(code){
+  return [...document.querySelectorAll('#rows .pid option')]
+    .find(o=>o.dataset.barcode && o.dataset.barcode===code);
+}
+function addByBarcode(code){
+  const opt=findOptionByBarcode(code);
+  if(!opt){ alert('No product with barcode '+code); return; }
+  if(opt.disabled){ alert('Out of stock: '+opt.textContent); return; }
+  // Prefer an empty row, else create one.
+  let row=[...document.querySelectorAll('#rows tr')]
+    .find(tr=>tr.querySelector('.pid').selectedIndex===0);
+  if(!row){ addRow(); row=[...document.querySelectorAll('#rows tr')].pop(); }
+  const sel=row.querySelector('.pid');
+  sel.value=opt.value;
+  row.querySelector('.qty').value=1;
+  recalc();
+}
+document.getElementById('barcode').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    e.preventDefault();
+    const code=e.target.value.trim();
+    if(code){ addByBarcode(code); e.target.value=''; }
+  }
+});
+</script>
+{% endblock %}

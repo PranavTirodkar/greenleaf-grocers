@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · GreenLeaf Grocers{% endblock %}
+{% block content %}
+<h1 class="page">Dashboard</h1>
+
+<div class="grid kpis" style="margin-bottom:20px">
+  <div class="card"><h3>Total Revenue</h3><div class="kpi-value">${{ '%.2f'|format(kpis.total_revenue) }}</div></div>
+  <div class="card"><h3>Bills</h3><div class="kpi-value">{{ kpis.total_bills }}</div></div>
+  <div class="card"><h3>Avg Bill Value</h3><div class="kpi-value">${{ '%.2f'|format(kpis.average_bill) }}</div></div>
+  <div class="card"><h3>Stock Turnover</h3><div class="kpi-value">{{ kpis.stock_turnover }}</div></div>
+  <div class="card"><h3>Low-Stock Items</h3><div class="kpi-value" style="color:var(--warn)">{{ kpis.low_stock_count }}</div></div>
+  <div class="card"><h3>Top Category</h3><div class="kpi-value" style="font-size:1.1rem">{{ kpis.top_category }}</div><div class="pill">{{ kpis.top_category_share }}% of sales</div></div>
+</div>
+
+<div class="card" style="margin-bottom:20px">
+  <h3 style="margin-bottom:12px">Recent Daily Revenue</h3>
+  {% if daily %}
+  <table>
+    <thead><tr><th>Date</th><th>Revenue</th><th>Bills</th></tr></thead>
+    <tbody>
+    {% for d in daily[-10:] %}
+      <tr><td>{{ d.sale_date }}</td><td>${{ '%.2f'|format(d.revenue) }}</td><td>{{ d.bills }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">No sales recorded yet.</p>{% endif %}
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0">⚠️ Low Stock (reorder)</h3>
+      <form class="inline" method="post" action="{{ url_for('main.send_low_stock_alert') }}">
+        <button class="btn sm" type="submit">✉️ Email alert</button>
+      </form>
+    </div>
+    {% if low_stock %}
+    <table><thead><tr><th>Product</th><th>Stock</th><th>Reorder</th></tr></thead><tbody>
+      {% for p in low_stock[:10] %}
+      <tr><td>{{ p.name }}</td><td><span class="badge {{ 'out' if p.stock_qty==0 else 'low' }}">{{ p.stock_qty }}</span></td><td>{{ p.reorder_level }}</td></tr>
+      {% endfor %}
+    </tbody></table>
+    {% else %}<p class="muted">All products above reorder level.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:12px">⏳ Expiring within 15 days</h3>
+    {% if expiring %}
+    <table><thead><tr><th>Product</th><th>Expiry</th><th>Stock</th></tr></thead><tbody>
+      {% for p in expiring[:10] %}
+      <tr><td>{{ p.name }}</td><td>{{ p.expiry_date }}</td><td>{{ p.stock_qty }}</td></tr>
+      {% endfor %}
+    </tbody></table>
+    {% else %}<p class="muted">Nothing expiring soon.</p>{% endif %}
+    {% if expired %}
+    <h3 style="margin-top:16px;margin-bottom:12px;color:var(--danger)">⛔ Already expired</h3>
+    <table><thead><tr><th>Product</th><th>Expiry</th><th>Stock</th></tr></thead><tbody>
+      {% for p in expired[:10] %}
+      <tr><td>{{ p.name }}</td><td><span class="badge out">{{ p.expiry_date }}</span></td><td>{{ p.stock_qty }}</td></tr>
+      {% endfor %}
+    </tbody></table>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

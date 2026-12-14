@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Reports · GreenLeaf Grocers{% endblock %}
+{% block content %}
+<h1 class="page">Reports &amp; Analytics</h1>
+
+<form class="toolbar" method="get">
+  <div style="max-width:170px"><label class="pill">From</label>
+    <input type="date" name="start" value="{{ start }}"></div>
+  <div style="max-width:170px"><label class="pill">To</label>
+    <input type="date" name="end" value="{{ end }}"></div>
+  <div style="max-width:200px"><label class="pill">Top chart metric</label>
+    <select name="metric">
+      <option value="quantity" {{ 'selected' if metric=='quantity' }}>Quantity</option>
+      <option value="revenue" {{ 'selected' if metric=='revenue' }}>Revenue</option>
+    </select></div>
+  <button class="btn primary" type="submit">Apply</button>
+  <a class="btn" href="{{ url_for('main.reports_view', start=start, end=end, metric=metric) }}">Reset</a>
+  <a class="btn" href="{{ url_for('main.export_sales', start=start, end=end) }}">Export Sales CSV</a>
+</form>
+
+<div class="grid kpis" style="margin-bottom:20px">
+  <div class="card"><h3>Total Revenue</h3><div class="kpi-value">${{ '%.2f'|format(kpis.total_revenue) }}</div></div>
+  <div class="card"><h3>Average Bill</h3><div class="kpi-value">${{ '%.2f'|format(kpis.average_bill) }}</div></div>
+  <div class="card"><h3>Units Sold</h3><div class="kpi-value">{{ kpis.units_sold }}</div></div>
+  <div class="card"><h3>Stock Turnover</h3><div class="kpi-value">{{ kpis.stock_turnover }}</div></div>
+  <div class="card"><h3>Top Category Share</h3><div class="kpi-value" style="font-size:1.1rem">{{ kpis.top_category }}</div><div class="pill">{{ kpis.top_category_share }}%</div></div>
+  <div class="card"><h3>Low-Stock Items</h3><div class="kpi-value" style="color:var(--warn)">{{ kpis.low_stock_count }}</div></div>
+</div>
+
+<div class="grid two" style="margin-bottom:18px">
+  <div class="card"><img class="chart" alt="Daily revenue" src="{{ chart_daily }}"></div>
+  <div class="card"><img class="chart" alt="Monthly revenue" src="{{ chart_monthly }}"></div>
+  <div class="card"><img class="chart" alt="Top products" src="{{ chart_top }}"></div>
+  <div class="card"><img class="chart" alt="Category share" src="{{ chart_category }}"></div>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <h3 style="margin-bottom:12px">Top 10 Products</h3>
+    <table><thead><tr><th>Product</th><th>Category</th><th>Qty</th><th>Revenue</th></tr></thead><tbody>
+      {% for t in top %}
+      <tr><td>{{ t.product_name }}</td><td>{{ t.category }}</td><td>{{ t.quantity }}</td>
+        <td>${{ '%.2f'|format(t.revenue) }}</td></tr>
+      {% else %}<tr><td colspan="4" class="muted">No data.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:12px">Slow-Moving (≤2 sales / 30d)</h3>
+    <table><thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Sold 30d</th></tr></thead><tbody>
+      {% for s in slow %}
+      <tr><td>{{ s.product_name }}</td><td>{{ s.category }}</td><td>{{ s.stock_qty }}</td><td>{{ s.qty_sold }}</td></tr>
+      {% else %}<tr><td colspan="4" class="muted">None.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <h3 style="margin-bottom:12px">Category-Wise Sales Share</h3>
+  <table><thead><tr><th>Category</th><th>Revenue</th><th>Rev %</th><th>Quantity</th><th>Qty %</th></tr></thead><tbody>
+    {% for c in category %}
+    <tr><td>{{ c.category }}</td><td>${{ '%.2f'|format(c.revenue) }}</td><td>{{ c.share_pct }}%</td>
+      <td>{{ c.quantity }}</td><td>{{ c.qty_share_pct }}%</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No data.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+
+<div class="grid two" style="margin-top:18px">
+  <div class="card"><img class="chart" alt="7-day forecast" src="{{ chart_forecast }}"></div>
+  <div class="card">
+    <h3 style="margin-bottom:12px">🔮 7-Day Sales Forecast</h3>
+    <table><thead><tr><th>Date</th><th>Forecast Revenue</th></tr></thead><tbody>
+      {% for f in forecast %}
+      <tr><td>{{ f.date }}</td><td>${{ '%.2f'|format(f.forecast) }}</td></tr>
+      {% else %}<tr><td colspan="2" class="muted">No data.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</div>
+{% endblock %}

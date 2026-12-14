@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Login · GreenLeaf Grocers{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <div class="card center" style="margin-bottom:16px">
+    <div style="font-size:2rem">🌿</div>
+    <h1 style="margin:6px 0 2px;font-size:1.4rem">GreenLeaf Grocers</h1>
+    <div class="muted">Inventory &amp; Sales Management</div>
+  </div>
+  <div class="card">
+    <form method="post">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" autofocus required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required>
+      </div>
+      <button class="btn primary" style="width:100%" type="submit">Sign in</button>
+    </form>
+  </div>
+  <div class="card" style="margin-top:14px;font-size:.85rem">
+    <strong>Demo accounts</strong>
+    <table style="margin-top:8px">
+      <tbody>
+        <tr><td class="muted">Admin</td><td><code>admin</code> / <code>admin123</code></td></tr>
+        <tr><td class="muted">Cashier</td><td><code>cashier</code> / <code>cashier123</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
